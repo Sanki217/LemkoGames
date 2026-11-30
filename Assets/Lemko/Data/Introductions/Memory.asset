@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Memory
   m_EditorClassIdentifier: Assembly-CSharp::Lemko.ActivityIntroductionDefinition
   activityId: Memory
-  title: Pack for the gathering
-  story: We have pictures and Lemko words for the supplies. Pair them up to help
-    everyone pack.
+  title: Play memo
+  story: Match pictures with Lemko words.
   instructions: '1. Turn over two cards: match a picture with its Lemko word.
 
     2.

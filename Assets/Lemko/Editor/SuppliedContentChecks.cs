@@ -20,7 +20,7 @@ namespace Lemko.Editor
             Check(imported.Length==importedIds.Length,"All master word rows imported; unrelated legacy assets retained");
             Check(imported.All(w=>!w.lemko.Contains("[DEMO:")),"Demo language replaced in master content");
             var numbers=AssetDatabase.LoadAssetAtPath<ActivityDefinition>(ActivityCsvImporter.Root+"/Numbers.asset");
-            Check(numbers.tasks.Select(t=>t.quantity).OrderBy(n=>n).SequenceEqual(Enumerable.Range(1,99)),"All supplied numbers 1–99 playable");
+            Check(numbers.tasks.Select(t=>t.quantity).OrderBy(n=>n).SequenceEqual(Enumerable.Range(1,99).Concat(Enumerable.Range(1,9).Select(n=>n*100)).Concat(new[]{1000,1000000})),"All supplied recorded numbers playable");
             var alphabet=AssetDatabase.LoadAssetAtPath<ActivityDefinition>(ActivityCsvImporter.Root+"/Alphabet.asset");
             Check(alphabet.alphabetLetters.Count==34,"34 supplied letters");
             var allowed=alphabet.alphabetLetters.Select(l=>l.lowercase).ToArray();
@@ -32,7 +32,7 @@ namespace Lemko.Editor
             clone.alphabetLetters.Add(clone.alphabetLetters[0]); Check(clone.Validate()!=null,"Duplicate alphabet entry rejected");
             UnityEngine.Object.DestroyImmediate(clone);
             EditorUtility.SetDirty(font); AssetDatabase.SaveAssets();
-            Debug.Log("LEMKO_SUPPLIED_CONTENT_PASS: master words, 34 letters, numbers 1–99, no demo strings, existing GUIDs, spelling alphabet, font coverage, invalid alphabet rejection.");
+            Debug.Log("LEMKO_SUPPLIED_CONTENT_PASS: master words, 34 letters, recorded numbers, no demo strings, existing GUIDs, spelling alphabet, font coverage, invalid alphabet rejection.");
         }
         static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
     }

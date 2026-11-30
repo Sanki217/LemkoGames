@@ -6,10 +6,10 @@ namespace Lemko
     public sealed class NumbersController : LearningActivity
     {
         [Header("Ticket numbers (uses supplied forms only)")]
-        [Range(1,99)] public int minimumNumber=1;
-        [Range(1,99)] public int maximumNumber=20;
+        [Min(1)] public int minimumNumber=1;
+        [Min(1)] public int maximumNumber=1000000;
         [Header("First session introduction")]
-        public bool introduceSmallNumbers=true;
+        public bool introduceSmallNumbers=false;
         [Range(2,12)] public int introductoryMaximum=5;
         readonly List<int> issued=new List<int>();
         public int TicketsIssued=>issued.Count;
@@ -17,9 +17,18 @@ namespace Lemko
         protected override List<LearningTask> AvailableTasks()=>definition.tasks.Where(t=>t.quantity>=minimumNumber && t.quantity<=(introduceSmallNumbers && Session && !Session.FarmQuantitiesUnlocked ? Mathf.Min(maximumNumber,introductoryMaximum) : maximumNumber)).ToList();
         protected override string ValidateContent() {
             var error=base.ValidateContent(); if(error!=null) return error;
-            if(minimumNumber<1 || maximumNumber>99 || minimumNumber>maximumNumber || AvailableTasks().Select(t=>t.quantity).Distinct().Count()<2)
-                return "Ticket range needs at least two supplied number forms within 1–99.";
+            if(minimumNumber<1 || minimumNumber>maximumNumber || AvailableTasks().Select(t=>t.quantity).Distinct().Count()<2)
+                return "Number range needs at least two supplied number forms.";
             return null;
+        }
+        protected override void ArrangeTasks(List<LearningTask> tasks) {
+            // Include small, larger two-digit and recorded hundred/thousand forms each visit.
+            for(int i=0;i<Mathf.Min(SessionTaskCount,tasks.Count);i++) {
+                int group=i%3;
+                int candidate=tasks.FindIndex(i,t=>(t.quantity<=20 ? 0 : t.quantity<100 ? 1 : 2)==group);
+                if(candidate<0) continue;
+                var task=tasks[candidate]; tasks.RemoveAt(candidate); tasks.Insert(i,task);
+            }
         }
         protected override void BuildTask()
         {
@@ -28,6 +37,7 @@ namespace Lemko
             options=options.Take(3).ToList(); options.Add(Current.quantity); Shuffle(options); Options=options.ToArray();
             for(int i=0;i<Options.Length;i++) {
                 int n=Options[i]; var ticket=Token(Current.word,new Vector2(-4.5f+i*3,-.55f),n.ToString(),t=>Choose(n),n.ToString(),false);
+                ticket.caption.enableAutoSizing=true; ticket.caption.fontSizeMin=1; ticket.caption.fontSizeMax=ticket.caption.fontSize;
                 ticket.GetComponent<HintPointer>().enabled=false; ticket.backing.color=Look.Honey;
             }
             for(int i=0;i<Mathf.Min(5,issued.Count);i++) DrawIssued(issued[issued.Count-Mathf.Min(5,issued.Count)+i],i);
@@ -38,6 +48,7 @@ namespace Lemko
             var token=Token(Current.word,new Vector2(-2.4f+position*1.2f,-2.3f),"issued",null,number.ToString(),false);
             // A ticket that has been handed out is a small card of its own, not a shrunken big one.
             Pixels.Card(token.backing,IssuedSize); token.GetComponent<BoxCollider2D>().size=IssuedSize; token.caption.rectTransform.sizeDelta=IssuedSize-new Vector2(.15f,.15f);
+            token.caption.enableAutoSizing=true; token.caption.fontSizeMin=.5f; token.caption.fontSizeMax=token.caption.fontSize;
             token.GetComponent<HintPointer>().enabled=false; token.backing.color=Look.GoodSoft;
             return token;
         }

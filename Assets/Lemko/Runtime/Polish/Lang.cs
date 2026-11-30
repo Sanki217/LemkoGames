@@ -13,6 +13,11 @@ namespace Lemko
         static readonly Dictionary<string,string> Exact=new Dictionary<string,string>
         {
             {"Start again","Zacznij od nowa"},{"Return to village","Wróć do wioski"},
+            {"Play memo","Zagraj w memo"},
+            {"Match pictures with Lemko words.","Połącz w pary obrazki z łemkowskimi słowami."},
+            {"Spell the word","Przeliteruj słowo"},
+            {"What do you see in the picture? Choose letters and arrange the word on the board.","Co widzisz na obrazku? Wybierz litery i ułóż słowo na tablicy."},
+            {"The word is checked automatically when all slots are filled.","Słowo jest sprawdzane automatycznie po ułożeniu wszystkich liter."},
             // places
             {"Describe the weather","Opisz pogodę"},
             {"First describe the weather. Then read the automatic temperature indicator and choose its description.","Najpierw opisz pogodę. Następnie odczytaj automatyczny wskaźnik temperatury i wybierz jej opis."},

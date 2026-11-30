@@ -69,7 +69,7 @@ namespace Lemko
                 if(t==null || string.IsNullOrWhiteSpace(t.id) || !ids.Add(t.id) || !t.word) return "Missing/duplicate task ID or word.";
                 if(kind==ActivityKind.Farm && (t.quantity<1 || t.quantity>12 || !pool.Contains(t.word))) return "Farm requires quantity 1–12 and an available animal.";
                 if(kind==ActivityKind.House && (!rooms.Contains(t.context) || !pool.Contains(t.word))) return "House item/room is unavailable.";
-                if(kind==ActivityKind.Numbers && (t.quantity<1 || t.quantity>99)) return "Numeral outside 1–99.";
+                if(kind==ActivityKind.Numbers && (t.quantity<1 || !pool.Contains(t.word))) return "Numbers require a positive numeral and an available word.";
                 if(kind==ActivityKind.Weather && (!t.context || t.minTemperature>t.maxTemperature || t.minTemperature< -30 || t.maxTemperature>50 || !pool.Contains(t.word))) return "Invalid weather or temperature range (-30..50).";
                 if(kind==ActivityKind.Alphabet && (SpellingRules.Letters(t.word.lemko).Count==0 || SpellingRules.Letters(t.word.lemko).Count>maxLetters || SpellingRules.Elements(t.word.lemko).Count>12)) return "Alphabet word exceeds configured tile/slot limit (12 total slots).";
                 if(kind==ActivityKind.FamilyTree && (t.validPeople==null || t.validPeople.Length==0 || Array.Exists(t.validPeople,p=>!people.Exists(x=>x.id==p)))) return "Unknown family answer person.";

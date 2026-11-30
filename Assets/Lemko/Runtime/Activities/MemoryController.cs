@@ -31,9 +31,10 @@ namespace Lemko
         public static bool IsEligibleWord(VocabularyEntry word)=>word &&
             !word.id.StartsWith("family_",System.StringComparison.Ordinal) &&
             !(word.tags?.Contains("family") ?? false);
+        protected override int Total=>3;
         protected override void BuildTask()
         {
-            submit.gameObject.SetActive(false); speak.interactable=false; prompt.text="Match pictures and words";
+            submit.gameObject.SetActive(false); speak.interactable=false; prompt.text=Lang.T("Match pictures and words")+" · "+(Correct+1)+" / "+Total;
             picture.Clear(); matched.Clear(); first=null; evaluating=false; pairsFound=0;
             boardFinished=AssociationActive=associationSolved=false;
             AssociationsCorrect=AssociationMistakes=0; AssociationWord=null; rejectedChecks.Clear();
@@ -45,6 +46,8 @@ namespace Lemko
             var candidates=review.Concat(pool.Where(w=>!encountered.Contains(w.id))).Concat(pool).Distinct().ToList();
             // Several words share a painted picture (sun, sunny, bright); a board never holds two of them.
             var pictures=new HashSet<Sprite>(); candidates=candidates.Where(w=>!w.sprite || pictures.Add(w.sprite)).ToList();
+            int numbers=0;
+            candidates=candidates.Where(w=>!(w.id.StartsWith("number_",System.StringComparison.Ordinal) || (w.tags?.Contains("numbers") ?? false)) || numbers++<2).ToList();
             var subjects=new HashSet<string>();
             int target=Mathf.Min(8,4+2*Correct);
             pool=candidates.Where(w=>subjects.Add(w.tags?.FirstOrDefault() ?? "")).Take(target).ToList();

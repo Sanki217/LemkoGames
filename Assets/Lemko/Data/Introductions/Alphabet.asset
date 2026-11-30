@@ -13,15 +13,14 @@ MonoBehaviour:
   m_Name: Alphabet
   m_EditorClassIdentifier: Assembly-CSharp::Lemko.ActivityIntroductionDefinition
   activityId: Alphabet
-  title: Finish the labels
-  story: Some labels still need to be written or repaired. Help spell the words in
-    Lemko.
+  title: Spell the word
+  story: What do you see in the picture? Choose letters and arrange the word on the board.
   instructions: '1. Look at the picture and its meaning. Right-click either for the
     Lemko spelling.
 
     2. Click or drag letters into the slots. Tap a filled slot to
     return its letter.
 
-    3. Finish or repair the word, then choose Check answer.'
+    3. The word is checked automatically when all slots are filled.'
   beforeNumbers: 
-  illustration: {fileID: 21300000, guid: 0409e1e4011fe3141adb43c0900c3554, type: 3}
+  illustration: {fileID: 21300000, guid: d8862bbe85f7433eb0fa04c2e5df9328, type: 3}

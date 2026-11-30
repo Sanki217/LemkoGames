@@ -1,3 +1,4 @@
+param([string]$Only='')
 Add-Type -AssemblyName System.Drawing
 $project = Split-Path $PSScriptRoot -Parent
 $output = Join-Path $project 'Assets/Lemko/Sprites/Placeholders/Activities'
@@ -19,6 +20,8 @@ function RoundedPath([float]$x,[float]$y,[float]$w,[float]$h,[float]$r) {
 $items = Get-ChildItem -LiteralPath $output -Filter 'sprite_number_*.png'
 $cards = @($items | ForEach-Object { @{ Path=$_.FullName; Text=($_.BaseName -replace '^sprite_number_','') } })
 $cards += @{ Path=(Join-Path $output 'sprite_numbers_icon.png'); Text='123' }
+$cards += @{ Path=(Join-Path $output 'sprite_alphabet_icon.png'); Text='АБВ' }
+if($Only) { $cards = @($cards | Where-Object { [System.IO.Path]::GetFileNameWithoutExtension($_.Path) -eq $Only }) }
 foreach($card in $cards) {
     $bitmap = New-Object System.Drawing.Bitmap(768,768)
     $g = [System.Drawing.Graphics]::FromImage($bitmap)

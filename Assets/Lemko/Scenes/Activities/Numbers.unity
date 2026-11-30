@@ -6047,8 +6047,8 @@ MonoBehaviour:
   contentOffset: {x: 0, y: 0}
   contentScale: 1
   minimumNumber: 1
-  maximumNumber: 20
-  introduceSmallNumbers: 1
+  maximumNumber: 1000000
+  introduceSmallNumbers: 0
   introductoryMaximum: 5
 --- !u!114 &1875270834
 MonoBehaviour:

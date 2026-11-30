@@ -83,13 +83,13 @@ namespace Lemko
             if(worldRoot) { worldRoot.gameObject.SetActive(true); Arrange(); }
             var products = new List<VocabularyEntry>(definition.products);
             Shuffle(products);
-            int targetCount=Random.Range(8,11);
+            const int targetCount=6;
             products=PracticeSelection.Order(products,w=>w,session,targetCount);
             // Every place on the shelves holds something: as many products as there are slots in the scene.
             int shown=worldRoot && productSlots!=null ? Mathf.Max(definition.displayedProductCount,productSlots.Count(s=>s)) : definition.displayedProductCount;
             shown=Mathf.Max(shown,targetCount+1);
             if(products.Count<targetCount+1 || (worldRoot && productSlots.Length<targetCount+1)) {
-                Debug.LogError("Shop needs at least eleven products and scene slots for 8–10 item visits.",this);
+                Debug.LogError("Shop needs at least seven products and scene slots for a six-item list.",this);
                 return;
             }
             products = products.Take(Mathf.Min(shown,worldRoot && productSlots!=null ? productSlots.Length : shown)).ToList();
