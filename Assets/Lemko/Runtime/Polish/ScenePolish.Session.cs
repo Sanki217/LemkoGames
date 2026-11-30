@@ -60,10 +60,10 @@ namespace Lemko
 
         // ---------- village ----------
         readonly Dictionary<VillageHotspot,SpriteRenderer[]> houseStars=new Dictionary<VillageHotspot,SpriteRenderer[]>();
-        TMP_Text journalLabel; int shownWords=-1; VillageHotspot bobbing;
+        TMP_Text journalLabel; int shownWords=-1;
         // Where each place stands on the painted village map (world units; the map fills the 16 x 9 view): the middle
         // of the building and the patch of bare ground in front of it,
-        // which carries the name tag, the stars and the highlight. The finished gift stands beside the tag.
+        // which carries the name tag and the stars. The finished gift stands beside the tag.
         static readonly Dictionary<string,(Vector2 at,Vector2 tag)> Places=new Dictionary<string,(Vector2,Vector2)> {
             {"Shop",(new Vector2(-4.94f,1.82f),new Vector2(-4.84f,.91f))},
             {"FamilyTree",(new Vector2(-1.4f,2.9f),new Vector2(-1.01f,1.49f))},
@@ -84,12 +84,7 @@ namespace Lemko
                 var t=spot.transform; t.position=new Vector3(place.at.x,place.at.y,t.position.z); t.localScale=Vector3.one; t.localRotation=Quaternion.identity;
                 var tag=place.tag-place.at;
                 if(spot.label) spot.label.transform.localPosition=new Vector3(tag.x,tag.y,spot.label.transform.localPosition.z);
-                if(spot.highlight) {
-                    // A soft ring on the ground around the name tag.
-                    spot.highlight.sprite=Look.Ring; var one=Look.Ring.bounds.size;
-                    spot.highlight.transform.localPosition=new Vector3(tag.x,tag.y-.12f,spot.highlight.transform.localPosition.z);
-                    spot.highlight.transform.localScale=new Vector3(2.7f/one.x,1.05f/one.y,1); spot.highlight.transform.localRotation=Quaternion.identity;
-                }
+                if(spot.highlight) spot.highlight.enabled=false;
                 if(gifts.TryGetValue(spot.activityId,out var gift)) { gift.position=new Vector3(place.tag.x+1.3f,place.tag.y+.15f,gift.position.z); gift.localScale=Vector3.one; }
             }
         }
@@ -104,6 +99,7 @@ namespace Lemko
                 var sign=new GameObject("Name tag",typeof(SpriteRenderer)).GetComponent<SpriteRenderer>(); sign.transform.SetParent(label.transform.parent,false);
                 sign.transform.localPosition=Pixels.Snap(label.transform.localPosition+new Vector3(0,0,.01f));
                 Pixels.Card(sign,new Vector2(wanted.x+.5f,Mathf.Max(.5f,wanted.y+.2f)),Look.Chip); sign.color=Look.Paper; sign.sortingOrder=-1;
+                spot.BindNameTag(sign);
                 if(spot.TryGetComponent<BoxCollider2D>(out var box)) {
                     box.offset=spot.transform.InverseTransformPoint(sign.bounds.center);
                     box.size=sign.size;
@@ -140,12 +136,6 @@ namespace Lemko
         {
             int words=session.Progress.encountered.Count;
             if(journalLabel && words!=shownWords) { shownWords=words; journalLabel.text="Journal · "+words+(words==1 ? " word" : " words"); }
-            // The suggested next place bobs so the eye finds it.
-            VillageHotspot next=null; foreach(var spot in houseStars.Keys) if(spot && spot.Recommended) next=spot;
-            if(next!=bobbing) {
-                if(bobbing && bobbing.highlight) Juice.Calm(bobbing.highlight.transform);
-                bobbing=next; if(bobbing && bobbing.highlight) { Juice.Bob(bobbing.highlight.transform,.06f,1.4f); Juice.Breathe(bobbing.highlight.transform,.06f,1.4f); }
-            }
         }
         void Festival()
         {
@@ -221,7 +211,10 @@ namespace Lemko
             Summary(content,-120,words.ToString(),words==1 ? "word met" : "words met");
             Summary(content,120,SessionStats.BestStreak.ToString(),"best streak");
             Summary(content,360,minutes.ToString(),minutes==1 ? "minute" : "minutes");
-            PushButton(content,"Keep playing",new Vector2(-170,-270),new Vector2(300,70),Look.Paper,()=> { Destroy(content.parent.gameObject); Festival(); },24);
+            PushButton(content,"Endless mode",new Vector2(-170,-270),new Vector2(300,70),Look.Paper,()=> {
+                if(!session.EnterEndlessMode()) return;
+                Destroy(content.parent.gameObject); Festival(); RefreshHud(true);
+            },24);
             PushButton(content,"New game",new Vector2(170,-270),new Vector2(300,70),Look.Honey,()=>session.NewSession(),24);
             StartCoroutine(Celebrate());
         }

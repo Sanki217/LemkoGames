@@ -119,202 +119,236 @@ MonoBehaviour:
     lowercase: "\u0430"
     phoneticPolish: '[a]'
     audioId: audio_letter_a
+    pronunciation: {fileID: 8300000, guid: 70a24e49cc3744f2aee17b3fd363763b, type: 3}
     verified: 0
   - id: letter_be
     uppercase: "\u0411"
     lowercase: "\u0431"
     phoneticPolish: '[be]'
     audioId: audio_letter_be
+    pronunciation: {fileID: 8300000, guid: 15d9ecf276a841529773f8e1fc3c28d0, type: 3}
     verified: 0
   - id: letter_ve
     uppercase: "\u0412"
     lowercase: "\u0432"
     phoneticPolish: '[we]'
     audioId: audio_letter_ve
+    pronunciation: {fileID: 8300000, guid: c5f2315f721447edaf0a6fb952853d90, type: 3}
     verified: 0
   - id: letter_he
     uppercase: "\u0413"
     lowercase: "\u0433"
     phoneticPolish: '[ha]'
     audioId: audio_letter_he
+    pronunciation: {fileID: 8300000, guid: 1f9398f37a1d44a688e7f995d1fea027, type: 3}
     verified: 0
   - id: letter_ghe
     uppercase: "\u0490"
     lowercase: "\u0491"
     phoneticPolish: '[gie]'
     audioId: audio_letter_ghe
+    pronunciation: {fileID: 8300000, guid: 8f068cec13b547c09035893c5a208287, type: 3}
     verified: 0
   - id: letter_de
     uppercase: "\u0414"
     lowercase: "\u0434"
     phoneticPolish: '[de]'
     audioId: audio_letter_de
+    pronunciation: {fileID: 8300000, guid: 5d32e2cb8c2e4ac18259e46076fad9fd, type: 3}
     verified: 0
   - id: letter_e
     uppercase: "\u0415"
     lowercase: "\u0435"
     phoneticPolish: '[e]'
     audioId: audio_letter_e
+    pronunciation: {fileID: 8300000, guid: d8768fc0ba3f45939fb0cd898af77c0d, type: 3}
     verified: 0
   - id: letter_ye
     uppercase: "\u0404"
     lowercase: "\u0454"
     phoneticPolish: '[je]'
     audioId: audio_letter_ye
+    pronunciation: {fileID: 8300000, guid: f6aa05c523324dacb9905f74f43cf953, type: 3}
     verified: 0
   - id: letter_zhe
     uppercase: "\u0416"
     lowercase: "\u0436"
     phoneticPolish: "[\u017Cet]"
     audioId: audio_letter_zhe
+    pronunciation: {fileID: 8300000, guid: a9140e8063544159ae67283611f7b97b, type: 3}
     verified: 0
   - id: letter_ze
     uppercase: "\u0417"
     lowercase: "\u0437"
     phoneticPolish: '[zet]'
     audioId: audio_letter_ze
+    pronunciation: {fileID: 8300000, guid: 3159bb63c7724f99b7852cf8a26bf09a, type: 3}
     verified: 0
   - id: letter_i
     uppercase: "\u0406"
     lowercase: "\u0456"
     phoneticPolish: '[i]'
     audioId: audio_letter_i
+    pronunciation: {fileID: 8300000, guid: 612b8edf1dab4eac94d6687658e7db0c, type: 3}
     verified: 0
   - id: letter_y
     uppercase: "\u0418"
     lowercase: "\u0438"
     phoneticPolish: '[y]'
     audioId: audio_letter_y
+    pronunciation: {fileID: 8300000, guid: 3da1796a130a4f1e819e388f200dc2d1, type: 3}
     verified: 0
   - id: letter_yeru
     uppercase: "\u042B"
     lowercase: "\u044B"
     phoneticPolish: "[\u0177]"
     audioId: audio_letter_yeru
+    pronunciation: {fileID: 8300000, guid: ee19e1b1268a4edeaf7e44c477fc05b7, type: 3}
     verified: 0
   - id: letter_short_i
     uppercase: "\u0419"
     lowercase: "\u0439"
     phoneticPolish: '[jot]'
     audioId: audio_letter_short_i
+    pronunciation: {fileID: 8300000, guid: e1433639008b423597631b3c079a3b7b, type: 3}
     verified: 0
   - id: letter_ka
     uppercase: "\u041A"
     lowercase: "\u043A"
     phoneticPolish: '[ka]'
     audioId: audio_letter_ka
+    pronunciation: {fileID: 8300000, guid: 2ebe4628239243feb192612e9ef3b9d8, type: 3}
     verified: 0
   - id: letter_el
     uppercase: "\u041B"
     lowercase: "\u043B"
     phoneticPolish: "[e\u0142]"
     audioId: audio_letter_el
+    pronunciation: {fileID: 8300000, guid: 6b310687ecbc4407bb745ecc5856001e, type: 3}
     verified: 0
   - id: letter_em
     uppercase: "\u041C"
     lowercase: "\u043C"
     phoneticPolish: '[em]'
     audioId: audio_letter_em
+    pronunciation: {fileID: 8300000, guid: da98192d56394bbfb0a0489e8caa1979, type: 3}
     verified: 0
   - id: letter_en
     uppercase: "\u041D"
     lowercase: "\u043D"
     phoneticPolish: '[en]'
     audioId: audio_letter_en
+    pronunciation: {fileID: 8300000, guid: 55a31371459143508706c2daaf9354a2, type: 3}
     verified: 0
   - id: letter_o
     uppercase: "\u041E"
     lowercase: "\u043E"
     phoneticPolish: '[o]'
     audioId: audio_letter_o
+    pronunciation: {fileID: 8300000, guid: d929034f612a4d1284f372ee28dfd9e3, type: 3}
     verified: 0
   - id: letter_pe
     uppercase: "\u041F"
     lowercase: "\u043F"
     phoneticPolish: '[pe]'
     audioId: audio_letter_pe
+    pronunciation: {fileID: 8300000, guid: 503288c472e7493eaba0d75367655377, type: 3}
     verified: 0
   - id: letter_er
     uppercase: "\u0420"
     lowercase: "\u0440"
     phoneticPolish: '[er]'
     audioId: audio_letter_er
+    pronunciation: {fileID: 8300000, guid: f69b94a419624b568ad6ca9cbb0071e8, type: 3}
     verified: 0
   - id: letter_es
     uppercase: "\u0421"
     lowercase: "\u0441"
     phoneticPolish: '[es]'
     audioId: audio_letter_es
+    pronunciation: {fileID: 8300000, guid: d0d9fdce8c4741adaea8978a85d3ccfc, type: 3}
     verified: 0
   - id: letter_te
     uppercase: "\u0422"
     lowercase: "\u0442"
     phoneticPolish: '[te]'
     audioId: audio_letter_te
+    pronunciation: {fileID: 8300000, guid: 354102cc102e42b1bc39919d62c3ea12, type: 3}
     verified: 0
   - id: letter_u
     uppercase: "\u0423"
     lowercase: "\u0443"
     phoneticPolish: '[u]'
     audioId: audio_letter_u
+    pronunciation: {fileID: 8300000, guid: 3f85826df60c46d08836a42ea39d1035, type: 3}
     verified: 0
   - id: letter_ef
     uppercase: "\u0424"
     lowercase: "\u0444"
     phoneticPolish: '[ef]'
     audioId: audio_letter_ef
+    pronunciation: {fileID: 8300000, guid: adf5bb923b704dec96a80588abbbff31, type: 3}
     verified: 0
   - id: letter_kha
     uppercase: "\u0425"
     lowercase: "\u0445"
     phoneticPolish: '[cha]'
     audioId: audio_letter_kha
+    pronunciation: {fileID: 8300000, guid: a074ed644e814beb9fd331435adee0b5, type: 3}
     verified: 0
   - id: letter_tse
     uppercase: "\u0426"
     lowercase: "\u0446"
     phoneticPolish: '[ce]'
     audioId: audio_letter_tse
+    pronunciation: {fileID: 8300000, guid: 5c0aff19621948ccb6622792d7e0ab5e, type: 3}
     verified: 0
   - id: letter_che
     uppercase: "\u0427"
     lowercase: "\u0447"
     phoneticPolish: '[cze]'
     audioId: audio_letter_che
+    pronunciation: {fileID: 8300000, guid: 36d7b3a393e6409aa30d25d100e2b5b5, type: 3}
     verified: 0
   - id: letter_sha
     uppercase: "\u0428"
     lowercase: "\u0448"
     phoneticPolish: '[sza]'
     audioId: audio_letter_sha
+    pronunciation: {fileID: 8300000, guid: 2013b7d1385c4b2ba93d9116c5ecfe03, type: 3}
     verified: 0
   - id: letter_shcha
     uppercase: "\u0429"
     lowercase: "\u0449"
     phoneticPolish: '[szcza]'
     audioId: audio_letter_shcha
+    pronunciation: {fileID: 8300000, guid: 89818626c6cb43ceabefe952fcdcf2b0, type: 3}
     verified: 0
   - id: letter_yu
     uppercase: "\u042E"
     lowercase: "\u044E"
     phoneticPolish: '[ju]'
     audioId: audio_letter_yu
+    pronunciation: {fileID: 8300000, guid: 4a34cfcb88804f5f81f7d568b73e195b, type: 3}
     verified: 0
   - id: letter_ya
     uppercase: "\u042F"
     lowercase: "\u044F"
     phoneticPolish: '[ja]'
     audioId: audio_letter_ya
+    pronunciation: {fileID: 8300000, guid: 4b9fb97a53fa41fea0e2c68f20e07896, type: 3}
     verified: 0
   - id: letter_soft_sign
     uppercase: "\u042C"
     lowercase: "\u044C"
     phoneticPolish: "mi\u0119kki znak"
     audioId: audio_letter_soft_sign
+    pronunciation: {fileID: 8300000, guid: 1f8d9d0fa3b8476baaf2841054916f1f, type: 3}
     verified: 0
   - id: letter_hard_sign
     uppercase: "\u042A"
     lowercase: "\u044A"
     phoneticPolish: twardy znak
     audioId: audio_letter_hard_sign
+    pronunciation: {fileID: 8300000, guid: a720f60a194a4b719b04c67d9aa00e7f, type: 3}
     verified: 0

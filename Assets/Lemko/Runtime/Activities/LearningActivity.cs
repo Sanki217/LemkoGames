@@ -45,7 +45,8 @@ namespace Lemko
         public bool Running {get;private set;}
         public LearningTask Current {get;private set;}
         public string ProgressLabel => definition.kind+": "+Correct+"/"+Total;
-        protected virtual int Total => definition.tasksPerSession;
+        int sessionTaskCount;
+        protected virtual int Total => sessionTaskCount;
         public int SessionTaskCount => Total;
         protected readonly List<ActivityToken> tokens=new List<ActivityToken>();
         ShopScore score=new ShopScore();
@@ -54,6 +55,7 @@ namespace Lemko
         public void Begin(GameSession session)
         {
             Close(); Session=session; session.BeginLearningSession(); Correct=Mistakes=Hints=0; score=new ShopScore();
+            sessionTaskCount=Random.Range(8,11);
             string error=ValidateContent();
             if(error!=null) { prompt.text="Content needs attention"; feedback.text=error; Debug.LogError(error,this); return; }
             order=AvailableTasks(); Shuffle(order);
@@ -69,7 +71,7 @@ namespace Lemko
         {
             ClearTask(); Locked=false; rejected=null; Current=order.Count>0 ? order[Correct%order.Count] : null;
             next.gameObject.SetActive(false); submit.gameObject.SetActive(true); feedback.text=""; taskStarted=Time.unscaledTime;
-            if(Current!=null) { Session.Encounter(Current.word); prompt.text=Current.word.lemko; prompt.GetComponent<HintPointer>().Bind(Current.word,Session.tooltip); }
+            if(Current!=null) { prompt.text=Current.word.lemko; prompt.GetComponent<HintPointer>().Bind(Current.word,Session.tooltip); }
             if(hintControl) { hintControl.gameObject.SetActive(false); hintControl.Bind(Current?.word,Session.tooltip); }
             speak.interactable=Current!=null && Current.word.pronunciation;
             BuildTask();
@@ -111,12 +113,12 @@ namespace Lemko
         public virtual void Advance() { if(!Running || !Locked) return; if(Correct>=Total) Session.FinishActivity(true); else StartTask(); }
         public void RecordHint() { if(Running) { Hints++; Session.RefreshHud(); } }
         public void Speak() { if(Current!=null) Session.audioService.Play(Current.word.pronunciation); }
-        protected ActivityToken Token(VocabularyEntry word,Vector2 position,string key,System.Action<ActivityToken> click,string text=null,bool picture=true,bool draggable=false,bool encounter=true)
+        protected ActivityToken Token(VocabularyEntry word,Vector2 position,string key,System.Action<ActivityToken> click,string text=null,bool picture=true,bool draggable=false)
         {
             var token=Instantiate(tokenPrefab,taskRoot); token.transform.localPosition=Pixels.Snap((Vector3)position);
             token.Bind(word,Session,key,click,text,picture); tokens.Add(token); token.backing.color=Look.Paper; Pixels.Card(token.backing,CardSize);
             if(draggable) { var drag=token.gameObject.AddComponent<WorldDrag>(); drag.token=token; }
-            if(word && encounter) Session.Encounter(word); if(!quietSpawn) GameEvents.Spawned(token); return token;
+            if(!quietSpawn) GameEvents.Spawned(token); return token;
         }
         // The card a picture or a word lies on: 72 x 66 pixels.
         public static readonly Vector2 CardSize=new Vector2(1.8f,1.65f);

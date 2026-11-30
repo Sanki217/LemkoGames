@@ -17,7 +17,7 @@ MonoBehaviour:
   polish: 76
   english: 76
   sprite: {fileID: 21300000, guid: 6407834672fa416686270e18482494ed, type: 3}
-  pronunciation: {fileID: 0}
+  pronunciation: {fileID: 8300000, guid: e3891fcf03e74e9fb1dfd2e2fe21ef71, type: 3}
   tags:
   - numbers
   verified: 0

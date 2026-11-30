@@ -31,11 +31,12 @@ namespace Lemko
         public static bool IsEligibleWord(VocabularyEntry word)=>word &&
             !word.id.StartsWith("family_",System.StringComparison.Ordinal) &&
             !(word.tags?.Contains("family") ?? false);
-        protected override int Total => 1;
         protected override void BuildTask()
         {
             submit.gameObject.SetActive(false); speak.interactable=false; prompt.text="Match pictures and words";
             picture.Clear(); matched.Clear(); first=null; evaluating=false; pairsFound=0;
+            boardFinished=AssociationActive=associationSolved=false;
+            AssociationsCorrect=AssociationMistakes=0; AssociationWord=null; rejectedChecks.Clear();
             var pool=definition.pool.Where(IsEligibleWord).Distinct().ToList(); Shuffle(pool);
             // Mix subjects so closely related concepts seldom compete on the same board.
             // Rotate in unseen words while keeping a familiar item for review.
@@ -45,8 +46,7 @@ namespace Lemko
             // Several words share a painted picture (sun, sunny, bright); a board never holds two of them.
             var pictures=new HashSet<Sprite>(); candidates=candidates.Where(w=>!w.sprite || pictures.Add(w.sprite)).ToList();
             var subjects=new HashSet<string>();
-            int completed=Session.Progress.activities.Find(r=>r.id=="Memory")?.completions ?? 0;
-            int target=Mathf.Min(8,definition.pairs+2*Mathf.Clamp(completed,0,3));
+            int target=Mathf.Min(8,4+2*Correct);
             pool=candidates.Where(w=>subjects.Add(w.tags?.FirstOrDefault() ?? "")).Take(target).ToList();
             if(pool.Count<target)
                 pool.AddRange(candidates.Except(pool).Take(target-pool.Count).ToList());
@@ -64,7 +64,7 @@ namespace Lemko
             float spacing=Mathf.Min(3.5f,14f/PairCount);
             for(int i=0;i<cards.Count;i++) {
                 var card=cards[i]; float x=(i%PairCount-(PairCount-1)*.5f)*spacing;
-                var token=Token(card.w,new Vector2(x,1f-(i/PairCount)*1.85f),"card_"+i,Choose,encounter:false);
+                var token=Token(card.w,new Vector2(x,1f-(i/PairCount)*1.85f),"card_"+i,Choose);
                 if(PairCount>6) token.transform.localScale=Vector3.one*.86f;
                 picture[token]=card.Item2; token.Face(false,card.Item2,card.w.lemko);
             }
@@ -83,7 +83,6 @@ namespace Lemko
         IEnumerator PeekCard(ActivityToken card)
         {
             card.Face(true,picture[card],card.view.Entry.lemko);
-            Session.Encounter(card.view.Entry);
             card.GetComponent<HintPointer>().enabled=false;
             yield return new WaitForSecondsRealtime(1f);
             card.Face(false,picture[card],card.view.Entry.lemko);
@@ -104,8 +103,7 @@ namespace Lemko
             if(AssociationActive || boardFinished || !Ready || evaluating || !picture.ContainsKey(card) || matched.Contains(card) || first==card) return;
             bool showPicture=picture[card]; Juice.Flip(card.transform,()=> {
                 card.Face(true,showPicture,card.view.Entry.lemko);
-                Session.Encounter(card.view.Entry);
-            }); Juice.Sound("flip");
+                }); Juice.Sound("flip");
             if(!first) { first=card; return; }
             evaluating=true; StartCoroutine(Evaluate(first,card));
         }

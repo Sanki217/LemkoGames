@@ -47,7 +47,7 @@ namespace Lemko.Editor
                         def.alphabetLetters=new List<AlphabetLetter>();
                         foreach(var row in CsvTable.Records(File.ReadAllText(LegacyPath("alphabet_letters.csv")),"letter_id","uppercase","lowercase","phonetic_pl","audio_id","verified")) {
                             if(!bool.TryParse(row["verified"],out var verified)) throw new FormatException("Invalid alphabet verified flag: "+row["letter_id"]);
-                            def.alphabetLetters.Add(new AlphabetLetter{id=row["letter_id"],uppercase=row["uppercase"],lowercase=row["lowercase"],phoneticPolish=row["phonetic_pl"],audioId=row["audio_id"],verified=verified});
+                            def.alphabetLetters.Add(new AlphabetLetter{id=row["letter_id"],uppercase=row["uppercase"],lowercase=row["lowercase"],phoneticPolish=row["phonetic_pl"],audioId=row["audio_id"],pronunciation=VocabularyImporter.Resolve<AudioClip>(row["audio_id"],true),verified=verified});
                         }
                     }
                     var error=def.Validate(); if(error!=null) throw new FormatException(kind+": "+error);

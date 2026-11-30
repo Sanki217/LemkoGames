@@ -87,7 +87,7 @@ namespace Lemko
             if(!Ready || !tiles.ContainsKey(tile) || used.ContainsValue(tile) || index<0 || index>=filled.Length || filled[index]!="") return false;
             filled[index]=tiles[tile].caption.text; used[index]=tile; tiles[tile].Available(false); slots[index].caption.text=filled[index]; PresentationMotion.Pulse(slots[index].caption.transform,Session);
             var letter=definition.alphabetLetters?.Find(l=>l.lowercase==filled[index]);
-            if(letter?.pronunciation) Session.audioService.Play(letter.pronunciation);
+            if(!building && letter?.pronunciation) Session.audioService.Play(letter.pronunciation);
             Juice.Sound("drop",1+used.Count*.06f);
             if(!building && System.Array.TrueForAll(filled,f=>f!="")) StartCoroutine(AutoCheck());
             return true;

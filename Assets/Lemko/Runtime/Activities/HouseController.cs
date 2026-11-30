@@ -68,8 +68,6 @@ namespace Lemko
             if(!Ready) return;
             room=(room+delta+definition.rooms.Count)%definition.rooms.Count; feedback.text=""; DrawRoom(false,true);
             Juice.Sound("whoosh",1.3f);
-            // The room's own name drifts up as you walk in.
-            Juice.FloatText(definition.rooms[room].lemko,new Vector2(Screen.width*.5f,Screen.height*.56f),Look.Paper,prompt.font);
         }
 
         // ---------- the room and the bar ----------
@@ -137,7 +135,24 @@ namespace Lemko
         {
             placementArea=Floor; maximumFurniture=16; furnitureScale=1;
             if(arranged) return; arranged=true;
-            roomLabel.gameObject.SetActive(false);
+            roomLabel.gameObject.SetActive(true);
+            roomLabel.rectTransform.anchoredPosition=new Vector2(0,HeaderY-66);
+            roomLabel.rectTransform.sizeDelta=new Vector2(360,44);
+            roomLabel.alignment=TextAlignmentOptions.Center;
+            roomLabel.color=Look.Ink; roomLabel.enableAutoSizing=true;
+            roomLabel.fontSizeMin=18; roomLabel.fontSizeMax=24;
+            var currentRoomCard=new GameObject("Current room card",typeof(RectTransform),typeof(Image));
+            currentRoomCard.transform.SetParent(roomLabel.transform.parent,false);
+            currentRoomCard.transform.SetSiblingIndex(roomLabel.transform.GetSiblingIndex());
+            var currentRoomRect=(RectTransform)currentRoomCard.transform;
+            currentRoomRect.anchorMin=roomLabel.rectTransform.anchorMin;
+            currentRoomRect.anchorMax=roomLabel.rectTransform.anchorMax;
+            currentRoomRect.pivot=roomLabel.rectTransform.pivot;
+            currentRoomRect.anchoredPosition=roomLabel.rectTransform.anchoredPosition;
+            currentRoomRect.sizeDelta=new Vector2(390,48);
+            var currentRoomImage=currentRoomCard.GetComponent<Image>();
+            currentRoomImage.sprite=Look.Button; currentRoomImage.type=Image.Type.Sliced;
+            currentRoomImage.color=Look.Paper; currentRoomImage.raycastTarget=false;
             foreach(var label in new[] { prompt,requestedRoomLabel }) { label.enableAutoSizing=false; label.fontSize=26; }
             Side(previousRoom,-1); Side(nextRoom,1);
             feedback.rectTransform.anchoredPosition=new Vector2(0,HeaderY-66); feedback.rectTransform.sizeDelta=new Vector2(900,44);

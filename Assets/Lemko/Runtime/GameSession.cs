@@ -47,15 +47,16 @@ namespace Lemko
         public int SupportedAnswers {get;private set;}
         static ProgressData sharedProgress;
         static int sharedLives;
-        static bool sharedPractice;
+        static bool sharedPractice, sharedEndless;
         bool navigating;
         public ProgressData Progress => sharedProgress;
         public int Lives => sharedLives;
         public bool FarmQuantitiesUnlocked => Progress!=null && Progress.activities.Exists(a=>a.id=="Numbers" && a.completions>0);
-        public bool Practice => sharedPractice;
+        public bool Endless => sharedEndless;
+        public bool Practice => sharedPractice || Endless;
         public bool CanAnswer => (!introduction || !introduction.IsOpen) && (!menu || !menu.IsOpen) && (Practice || Lives > 0);
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetSession() { sharedProgress=null; sharedLives=0; sharedPractice=false; }
+        static void ResetSession() { sharedProgress=null; sharedLives=0; sharedPractice=false; sharedEndless=false; }
         public static bool ReducedMotion => sharedProgress!=null && sharedProgress.reducedMotion;
         public static bool Muted => sharedProgress!=null && sharedProgress.muted;
         // Starts a completely fresh sitting (nothing is stored, so this simply forgets the session).
@@ -93,6 +94,12 @@ namespace Lemko
             if(modeDescription) modeDescription.text=Practice ? "Learning: mistakes never block play." : "Challenge: "+Lives+" shared lives. Hints and rewards stay available.";
         }
         public void ToggleLearningMode() => SetChallengeMode(Practice);
+        public bool EnterEndlessMode() {
+            if(!SessionStats.GoalReached(Progress)) return false;
+            sharedEndless=true;
+            RefreshHud();
+            return true;
+        }
         public void SetChallengeMode(bool challenge) {
             if(SceneManager.GetActiveScene().name!="Village" || Progress==null || SessionStats.VisitStarted) return;
             sharedPractice=!challenge;
@@ -129,6 +136,7 @@ namespace Lemko
         void RecordHint() { var word=tooltip.RevealedWord; if(word && word.pronunciation) audioService.Play(word.pronunciation); RegisterHint(word); }
         public void RegisterHint(VocabularyEntry word) {
             if(!word) return;
+            Encounter(word);
             supportedWords.Add(word.id);
             if(activity && activity.Current!=null) supportedWords.Add(activity.Current.word.id);
             if(!hintedItems.Register(word.id)) return;
@@ -139,7 +147,7 @@ namespace Lemko
         public void RecordAnswer(VocabularyEntry word,bool correct)
         {
             if(!word) return;
-            Encounter(word);
+            if(correct) Encounter(word);
             if(correct && word.pronunciation) audioService.Play(word.pronunciation);
             if(!sessionWords.Any(w=>w.id==word.id)) sessionWords.Add(word);
             bool support=supportedWords.Contains(word.id) || correctedWords.Contains(word.id);

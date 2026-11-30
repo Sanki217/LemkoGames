@@ -9,21 +9,44 @@ namespace Lemko
         public string activityId;
         public TMP_Text label;
         public SpriteRenderer highlight;
-        bool ready,hover,recommended;
+        bool hover,recommended;
+        SpriteRenderer nameTag;
+        Vector3 tagRest, labelRest;
+        Color tagColor;
+        float hoverAmount;
+        bool CanEnter=>session && session.villagePanel && session.villagePanel.activeInHierarchy
+            && (!session.journal || !session.journal.IsOpen) && (!session.menu || !session.menu.IsOpen);
+        public void BindNameTag(SpriteRenderer sign) {
+            nameTag=sign; tagRest=sign.transform.localPosition; labelRest=label.transform.localPosition;
+            tagColor=sign.color;
+        }
         public bool Recommended=>recommended;
         public void Recommend(bool value) { recommended=value; Draw(); }
         public void Refresh(bool completed) {
-            ready=completed; recommended=false;
+            recommended=false;
             string name=activityId=="FamilyTree" ? "Family Tree" : activityId;
-            label.text=name;   // one short name tag; the ring and the stars say the rest
+            label.text=name;   // One short name tag; earned stars show completion.
             Draw();
         }
-        void Draw() { if(highlight) { highlight.enabled=hover || ready || recommended; highlight.color=hover ? Color.white : recommended ? Look.Alpha(Look.Honey,.95f) : Look.Alpha(Look.GoodSoft,.85f); } }
+        void Draw() { if(highlight) highlight.enabled=false; }
+        void Update() {
+            if(!nameTag || !label) return;
+            float target=hover && CanEnter ? 1 : 0;
+            hoverAmount=GameSession.ReducedMotion ? target : Mathf.MoveTowards(hoverAmount,target,Time.unscaledDeltaTime*8);
+            ApplyHover();
+        }
+        void ApplyHover() {
+            if(!nameTag || !label) return;
+            var lift=Vector3.up*(GameSession.ReducedMotion ? 0 : .06f*hoverAmount);
+            nameTag.transform.localPosition=tagRest+lift;
+            label.transform.localPosition=labelRest+lift;
+            nameTag.color=Color.Lerp(tagColor,Look.Honey,hoverAmount);
+        }
         public void OnPointerEnter(PointerEventData e) { hover=true; Draw(); }
         public void OnPointerExit(PointerEventData e) { hover=false; Draw(); }
         public void OnPointerClick(PointerEventData e) {
-            if(e.button==PointerEventData.InputButton.Left && session.villagePanel.activeInHierarchy && (!session.journal || !session.journal.IsOpen)) session.OpenActivity(activityId);
+            if(e.button==PointerEventData.InputButton.Left && CanEnter) session.OpenActivity(activityId);
         }
-        void OnDisable() { hover=false; Draw(); }
+        void OnDisable() { hover=false; hoverAmount=0; ApplyHover(); Draw(); }
     }
 }

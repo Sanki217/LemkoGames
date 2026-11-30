@@ -26,7 +26,7 @@ namespace Lemko
         {
             submit.gameObject.SetActive(false); prompt.text="Find a relative of YOU: "+Look.Word(Current.word.lemko);
             foreach(var person in definition.people) {
-                var p=person; var token=Token(p.appearance,p.position,p.id,t=>Choose(p.id),p.id==ReferencePerson ? "YOU" : null,encounter:false);
+                var p=person; var token=Token(p.appearance,p.position,p.id,t=>Choose(p.id),p.id==ReferencePerson ? "YOU" : null);
                 token.GetComponent<HintPointer>().enabled=false;
                 Pixels.Card(token.backing,Portrait); token.GetComponent<BoxCollider2D>().size=Portrait;
                 if(p.id==ReferencePerson) {

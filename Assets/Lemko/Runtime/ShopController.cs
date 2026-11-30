@@ -83,11 +83,18 @@ namespace Lemko
             if(worldRoot) { worldRoot.gameObject.SetActive(true); Arrange(); }
             var products = new List<VocabularyEntry>(definition.products);
             Shuffle(products);
-            products=PracticeSelection.Order(products,w=>w,session,definition.taskCount);
+            int targetCount=Random.Range(8,11);
+            products=PracticeSelection.Order(products,w=>w,session,targetCount);
             // Every place on the shelves holds something: as many products as there are slots in the scene.
             int shown=worldRoot && productSlots!=null ? Mathf.Max(definition.displayedProductCount,productSlots.Count(s=>s)) : definition.displayedProductCount;
+            shown=Mathf.Max(shown,targetCount+1);
+            if(products.Count<targetCount+1 || (worldRoot && productSlots.Length<targetCount+1)) {
+                Debug.LogError("Shop needs at least eleven products and scene slots for 8–10 item visits.",this);
+                return;
+            }
             products = products.Take(Mathf.Min(shown,worldRoot && productSlots!=null ? productSlots.Length : shown)).ToList();
-            targets = products.Take(definition.taskCount).ToList();
+            targets = products.Take(targetCount).ToList();
+            if(listRoot && listRoot.TryGetComponent<VerticalLayoutGroup>(out var listLayout)) listLayout.spacing=6;
             round = new ShopBasket(targets.Select(w => w.id), products.Select(w => w.id));
             Shuffle(products); active = true;
             foreach (var word in products)
@@ -96,10 +103,13 @@ namespace Lemko
                 var view = Instantiate(wordPrefab, parent); views.Add(view);
                 view.Bind(word, session.tooltip, session.audioService, Select);
                 if(worldRoot) view.SpeakerOnPicture();
-                session.Encounter(word);
             }
             if(listRoot && listRowPrefab) foreach(var word in targets) {
                 var row=Instantiate(listRowPrefab,listRoot); row.gameObject.SetActive(true);
+                var rowLayout=row.GetComponent<LayoutElement>();
+                if(!rowLayout) rowLayout=row.gameObject.AddComponent<LayoutElement>();
+                rowLayout.minHeight=rowLayout.preferredHeight=32; rowLayout.flexibleHeight=0;
+                row.enableAutoSizing=true; row.fontSizeMin=18; row.fontSizeMax=28;
                 row.GetComponent<HintPointer>().Bind(word,session.tooltip);
                 foreach(var control in row.GetComponentsInChildren<HoldTranslationHint>()) control.Bind(word,session.tooltip);
                 listRows.Add(row);
@@ -139,7 +149,7 @@ namespace Lemko
                 bool selected=round.Contains(view.Entry.id); view.gameObject.SetActive(!selected);   // a picked product leaves its shelf
                 if(!selected || !basketRoot) continue;
                 var copy=Instantiate(wordPrefab,basketRoot); copy.Bind(view.Entry,session.tooltip,session.audioService,_=>{});
-                copy.transform.localPosition=Pixels.Snap(basketStart+Vector3.right*basketViews.Count*basketSpacing);
+                copy.transform.localPosition=Pixels.Snap(basketStart+new Vector3((basketViews.Count%5)*basketSpacing,(basketViews.Count/5)*.5f,0));
                 copy.transform.localScale=Vector3.one*basketItemScale;
                 // In the basket a product is only a picture: no loudspeaker, and a later one stands in front of an earlier one.
                 if(copy.worldSpeaker) copy.worldSpeaker.SetActive(false);
