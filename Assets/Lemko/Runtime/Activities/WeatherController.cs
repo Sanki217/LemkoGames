@@ -17,7 +17,6 @@ namespace Lemko
         bool temperatureAnimating;
         RectTransform mercury;
         bool thermometerBuilt;
-        readonly List<(VocabularyEntry word,TMP_Text label,int low,int high)> temperatureLegend=new List<(VocabularyEntry,TMP_Text,int,int)>();
         readonly List<VocabularyEntry> options=new List<VocabularyEntry>();
         public VocabularyEntry Selected=>selected;
         public int ObservedTemperature {get;private set;}
@@ -52,14 +51,11 @@ namespace Lemko
             temperature.wholeNumbers=true; temperature.interactable=false;
             temperature.transition=Selectable.Transition.None;
             BuildThermometer();
-            foreach(var entry in temperatureLegend)
-                entry.label.text=entry.word.Translation(Session.Progress.english)+"\n"+entry.low+"–"+entry.high+" °C";
             temperature.gameObject.SetActive(false);
             temperatureLabel.gameObject.SetActive(false);
             ShowOptions();
         }
-        // Reuse the game's outlined cards and vocabulary art for a read-only thermometer.
-        // Legend ranges come from the same tasks that choose and judge the temperature.
+        // Read-only thermometer with continuous colour bands over the full scale.
         void BuildThermometer()
         {
             if(thermometerBuilt) return;
@@ -70,36 +66,32 @@ namespace Lemko
             temperature.SetDirection(Slider.Direction.BottomToTop,false);
             if(temperature.TryGetComponent<Image>(out var oldRail)) oldRail.enabled=false;
             root.anchorMin=root.anchorMax=root.pivot=new Vector2(.5f,.5f);
-            root.anchoredPosition=new Vector2(-140,-35); root.sizeDelta=new Vector2(320,420);
-            ThermometerImage(root,Look.Panel,Look.Paper,Vector2.zero,new Vector2(320,420),true);
-            ThermometerImage(root,Look.Pill,Look.Ink,new Vector2(-125,0),new Vector2(32,340),true);
-            ThermometerImage(root,Look.Pill,Look.Peach,new Vector2(-125,0),new Vector2(24,332),true);
-            mercury=ThermometerImage(root,Look.Square,Look.Brick,new Vector2(-125,-160),new Vector2(14,1)).rectTransform;
+            root.anchoredPosition=new Vector2(-225,-35); root.sizeDelta=new Vector2(165,420);
+            ThermometerImage(root,Look.Panel,Look.Paper,Vector2.zero,new Vector2(165,420),true);
+            ThermometerImage(root,Look.Pill,Look.Ink,new Vector2(-40,0),new Vector2(32,340),true);
+            ThermometerImage(root,Look.Pill,Look.Peach,new Vector2(-40,0),new Vector2(24,332),true);
+            mercury=ThermometerImage(root,Look.Square,Look.Brick,new Vector2(-40,-160),new Vector2(14,1)).rectTransform;
             mercury.pivot=new Vector2(.5f,0);
-            ThermometerImage(root,Look.Disc(24),Look.Brick,new Vector2(-125,-174),new Vector2(46,46));
-            ThermometerImage(root,Look.Glow,Look.Alpha(Color.white,.55f),new Vector2(-133,-167),new Vector2(12,12));
+            ThermometerImage(root,Look.Disc(24),Look.Brick,new Vector2(-40,-174),new Vector2(46,46));
+            ThermometerImage(root,Look.Glow,Look.Alpha(Color.white,.55f),new Vector2(-48,-167),new Vector2(12,12));
             for(int value=-30;value<=50;value+=5) {
                 float y=TemperatureY(value);
                 bool major=value%10==0;
-                ThermometerImage(root,Look.Square,Look.Ink,new Vector2(-99,y),new Vector2(major ? 14 : 8,2));
-                if(major) ThermometerText(root,value.ToString(),new Vector2(-72,y),new Vector2(35,22),15);
+                ThermometerImage(root,Look.Square,Look.Ink,new Vector2(-14,y),new Vector2(major ? 14 : 8,2));
+                if(major) ThermometerText(root,value.ToString(),new Vector2(13,y),new Vector2(35,22),15);
             }
-            foreach(var group in definition.tasks.Where(t=>t.context).GroupBy(t=>t.context).OrderBy(g=>g.Min(t=>t.minTemperature))) {
-                int low=group.Min(t=>t.minTemperature), high=group.Max(t=>t.maxTemperature);
-                float y=(TemperatureY(low)+TemperatureY(high))*.5f;
-                Color color=high<0 ? Look.Water : high<=10 ? Look.Sage : high<=25 ? Look.Honey : Look.Brick;
-                ThermometerImage(root,Look.Square,color,new Vector2(-46,y),new Vector2(6,Mathf.Max(4,TemperatureY(high)-TemperatureY(low))));
-                var icon=ThermometerImage(root,group.Key.sprite,Color.white,new Vector2(-14,y),new Vector2(44,44));
-                icon.preserveAspect=true;
-                var caption=ThermometerText(root,"",new Vector2(88,y),new Vector2(130,48),17);
-                temperatureLegend.Add((group.Key,caption,low,high));
+            var bands=new[] { (low:-30,high:0,color:Look.Water), (low:0,high:15,color:Look.Sage),
+                (low:15,high:25,color:Look.Honey), (low:25,high:50,color:Look.Brick) };
+            foreach(var band in bands) {
+                float bottom=TemperatureY(band.low), top=TemperatureY(band.high);
+                ThermometerImage(root,Look.Square,band.color,new Vector2(39,(bottom+top)*.5f),new Vector2(6,top-bottom));
             }
             temperatureLabel.rectTransform.SetParent(root,false);
             temperatureLabel.rectTransform.anchorMin=temperatureLabel.rectTransform.anchorMax=new Vector2(.5f,.5f);
-            temperatureLabel.rectTransform.anchoredPosition=new Vector2(20,-183);
-            temperatureLabel.rectTransform.sizeDelta=new Vector2(180,36);
+            temperatureLabel.rectTransform.anchoredPosition=new Vector2(35,-183);
+            temperatureLabel.rectTransform.sizeDelta=new Vector2(90,36);
             temperatureLabel.alignment=TextAlignmentOptions.Center; temperatureLabel.color=Look.Ink;
-            temperatureLabel.fontSize=26;
+            temperatureLabel.fontSize=20;
             TemperatureChanged(temperature.value);
         }
         static float TemperatureY(float value)=>Mathf.Lerp(-160,160,Mathf.InverseLerp(-30,50,value));

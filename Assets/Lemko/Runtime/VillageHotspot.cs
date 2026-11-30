@@ -9,9 +9,10 @@ namespace Lemko
         public string activityId;
         public TMP_Text label;
         public SpriteRenderer highlight;
-        bool hover,recommended;
+        bool hover,recommended,completed;
         SpriteRenderer nameTag;
         Vector3 tagRest, labelRest;
+        Quaternion tagRotation, labelRotation;
         Color tagColor;
         float hoverAmount;
         bool CanEnter=>session && session.villagePanel && session.villagePanel.activeInHierarchy
@@ -19,16 +20,19 @@ namespace Lemko
         public void BindNameTag(SpriteRenderer sign) {
             nameTag=sign; tagRest=sign.transform.localPosition; labelRest=label.transform.localPosition;
             tagColor=sign.color;
+            tagRotation=sign.transform.localRotation; labelRotation=label.transform.localRotation;
+            ApplyHover();
         }
         public bool Recommended=>recommended;
         public void Recommend(bool value) { recommended=value; Draw(); }
         public void Refresh(bool completed) {
+            this.completed=completed;
             recommended=false;
             string name=activityId=="FamilyTree" ? "Family Tree" : activityId;
-            label.text=name;   // One short name tag; earned stars show completion.
+            label.text=name;
             Draw();
         }
-        void Draw() { if(highlight) highlight.enabled=false; }
+        void Draw() { if(highlight) highlight.enabled=false; ApplyHover(); }
         void Update() {
             if(!nameTag || !label) return;
             float target=hover && CanEnter ? 1 : 0;
@@ -38,9 +42,15 @@ namespace Lemko
         void ApplyHover() {
             if(!nameTag || !label) return;
             var lift=Vector3.up*(GameSession.ReducedMotion ? 0 : .06f*hoverAmount);
+            float sway=completed && isActiveAndEnabled && CanEnter && !GameSession.ReducedMotion
+                ? Mathf.Sin(Time.unscaledTime*2.6f+tagRest.x)*1.8f : 0;
+            lift+=Vector3.right*(sway*.025f);
             nameTag.transform.localPosition=tagRest+lift;
             label.transform.localPosition=labelRest+lift;
-            nameTag.color=Color.Lerp(tagColor,Look.Honey,hoverAmount);
+            var tilt=Quaternion.Euler(0,0,sway);
+            nameTag.transform.localRotation=tagRotation*tilt;
+            label.transform.localRotation=labelRotation*tilt;
+            nameTag.color=completed ? Color.Lerp(Look.Sage,Look.Mint,hoverAmount) : Color.Lerp(tagColor,Look.Honey,hoverAmount);
         }
         public void OnPointerEnter(PointerEventData e) { hover=true; Draw(); if(CanEnter) Juice.Sound("hover"); }
         public void OnPointerExit(PointerEventData e) { hover=false; Draw(); }

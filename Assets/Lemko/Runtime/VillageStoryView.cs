@@ -23,7 +23,7 @@ namespace Lemko
                 var contribution=session.story.Find(id);
                 if(worldLocations!=null && i<worldLocations.Length && worldLocations[i]) worldLocations[i].Refresh(done);
                 if(i<locations.Length && locations[i]) locations[i].GetComponentInChildren<TMP_Text>().text=(id=="FamilyTree"?"Family Tree":id)+"\n"+(done?"Ready - practise again":contribution?.title??"Help here");
-                if(i<contributions.Length && contributions[i]) { contributions[i].gameObject.SetActive(done && id!="Alphabet"); if(done && id!="Alphabet") PresentationMotion.Pulse(contributions[i].transform,session); }
+                if(i<contributions.Length && contributions[i]) contributions[i].gameObject.SetActive(false);
             }
             status.text="Gathering preparations: "+state.contributions.Count+" / 8";
             if(!complete) {
@@ -34,7 +34,7 @@ namespace Lemko
             else status.text+="\nYour village gathering is ready!";
             goldChoice.gameObject.SetActive(false);
             blueChoice.gameObject.SetActive(false);
-            if(tablecloth) { tablecloth.gameObject.SetActive(complete); tablecloth.color=state.decoration=="blue" ? Look.Brick : Look.Honey; }
+            if(tablecloth) tablecloth.gameObject.SetActive(false);
         }
     }
 }

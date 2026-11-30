@@ -17,6 +17,7 @@ namespace Lemko
         // The fenced pasture drawn in the backdrop: animals put there wander inside it.
         static readonly Rect Pasture=new Rect(-1.8f,-2f,6.8f,2f);
         readonly List<ActivityToken> placed=new List<ActivityToken>();
+        Transform settledAnimals;
         // Every task brings a fresh group to the shelter: the animal asked for and five others from the whole farm.
         const int ShelterSize=6;
         readonly List<VocabularyEntry> shelter=new List<VocabularyEntry>();
@@ -62,6 +63,32 @@ namespace Lemko
         protected override bool HasAnswer => placed.Count>0;
         void Arrange() { if(counter) { counter.text=placed.Count.ToString(); Juice.Punch(counter.transform.parent,.25f,.25f); }
         }
-        public override void Submit() => Answer(placed.Count==(QuantityTasks ? Current.quantity : 1) && placed.All(t=>t.view.Entry==Current.word),string.Join("|",placed.Select(t=>t.view.Entry.id).OrderBy(s=>s)),placed.Count==(QuantityTasks ? Current.quantity : 1) && placed.All(t=>t.view.Entry==Current.word) ? "" : QuantityTasks ? (placed.Any(t=>t.view.Entry!=Current.word) ? "One animal is a different kind." : "You have "+placed.Count+", not "+Current.quantity+".") : "That is a different animal.");
+        public override void Submit() {
+            if(!Ready) return;
+            bool correct=placed.Count==(QuantityTasks ? Current.quantity : 1) && placed.All(t=>t.view.Entry==Current.word);
+            string explanation=correct ? "" : QuantityTasks ? (placed.Any(t=>t.view.Entry!=Current.word) ? "One animal is a different kind." : "You have "+placed.Count+", not "+Current.quantity+".") : "That is a different animal.";
+            if(!Answer(correct,string.Join("|",placed.Select(t=>t.view.Entry.id).OrderBy(s=>s)),explanation) || !correct) return;
+            if(!settledAnimals) {
+                settledAnimals=new GameObject("Animals from completed rounds").transform;
+                // A sibling of taskRoot survives the next question's ClearTask.
+                settledAnimals.SetParent(taskRoot.parent,false);
+                settledAnimals.localPosition=taskRoot.localPosition;
+                settledAnimals.localRotation=taskRoot.localRotation;
+                settledAnimals.localScale=taskRoot.localScale;
+            }
+            foreach(var animal in placed) {
+                animal.transform.SetParent(settledAnimals,true);
+                tokens.Remove(animal);
+                animal.clicked=null;
+                foreach(var hit in animal.GetComponentsInChildren<Collider2D>(true)) hit.enabled=false;
+                foreach(var hint in animal.GetComponentsInChildren<HintPointer>(true)) hint.enabled=false;
+            }
+            placed.Clear();
+        }
+        public override void Close() {
+            if(settledAnimals) { settledAnimals.gameObject.SetActive(false); Destroy(settledAnimals.gameObject); settledAnimals=null; }
+            placed.Clear();
+            base.Close();
+        }
     }
 }

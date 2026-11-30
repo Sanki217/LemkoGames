@@ -24,4 +24,4 @@ MonoBehaviour:
     3. Finish the session to
     unlock animal quantities at the Farm.'
   beforeNumbers: 
-  illustration: {fileID: 21300000, guid: 1ca5ff0453f14764d958adc0a18d319d, type: 3}
+  illustration: {fileID: 21300000, guid: 2c113ffe4c8840a6ad4b4d61d0794f60, type: 3}

@@ -30,7 +30,6 @@ namespace Lemko
             if(InVillage) BuildVillage();
             foreach(var button in root.GetComponentsInChildren<Button>(true)) if(!button.GetComponent<JuicyButton>()) button.gameObject.AddComponent<JuicyButton>();
             Crisp();
-            Juice.Motes(true);
             built=true;
             if(pendingResult!=null) { var r=pendingResult; pendingResult=null; ShowResult(r); }
         }

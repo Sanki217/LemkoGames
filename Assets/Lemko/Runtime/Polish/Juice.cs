@@ -22,6 +22,8 @@ namespace Lemko
         sealed class Particle { public RectTransform rect; public Image image; public Vector2 velocity, at, size; public float gravity, life, age, spin, sway, alpha, grow; public Shape shape; public bool keep; }
         readonly List<Particle> particles=new List<Particle>(); readonly Stack<Particle> pool=new Stack<Particle>();
         bool changingScene;
+        bool startupShowing,booted;
+        public static bool StartupShowing=>instance && instance.startupShowing;
         float lastHoverSound=-1;
         public static bool Reduced=>GameSession.ReducedMotion;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { instance=null; }
@@ -125,18 +127,6 @@ namespace Lemko
             var p=j.particles[j.particles.Count-1]; p.velocity=snow ? new Vector2(UnityEngine.Random.Range(-25f,25f),-150) : new Vector2(-60,-680); p.keep=true;
             if(!snow) { p.rect.sizeDelta=p.size=new Vector2(6,30); p.rect.localRotation=Quaternion.Euler(0,0,-5); }
         }
-        // Soft specks of light that drift slowly up through every scene, so the picture is never quite still.
-        float nextMote;
-        static bool motes;
-        public static void Motes(bool on) { motes=on; if(on) Instance.nextMote=0; }
-        void Mote()
-        {
-            int before=particles.Count;
-            Emit(new Vector2(UnityEngine.Random.Range(0f,Screen.width),UnityEngine.Random.Range(-.02f,.7f)*Screen.height),1,new[]{Warm,Look.Honey,Color.white},Shape.Glow,0,0,UnityEngine.Random.Range(6f,9f),new Vector2(8,16),sway:1);
-            if(particles.Count==before) return;
-            var p=particles[particles.Count-1]; p.velocity=new Vector2(UnityEngine.Random.Range(4f,16f),UnityEngine.Random.Range(10f,24f)); p.alpha=UnityEngine.Random.Range(.25f,.5f); p.keep=true; p.image.color=Look.Alpha(p.image.color,0);
-        }
-        // size: smallest and largest side, in interface units.
         void Emit(Vector2 screen,int count,Color[] colors,Shape shape,float speed,float gravity,float life,Vector2 size,float spin=0,float sway=0)
         {
             var origin=Local(screen);
@@ -163,7 +153,6 @@ namespace Lemko
             audioSource.mute=GameSession.Muted;
             audioSource.volume=Mathf.MoveTowards(audioSource.volume,lector && lector.IsSpeaking ? .12f : .4f,Time.unscaledDeltaTime*3);
             float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
-            if(motes && !Reduced && !changingScene && (nextMote-=dt)<=0) { nextMote=UnityEngine.Random.Range(.35f,.7f); int alive=0; foreach(var q in particles) if(q.keep && q.shape==Shape.Glow && q.gravity==0 && q.velocity.y>0) alive++; if(alive<16) Mote(); }
             for(int i=particles.Count-1;i>=0;i--) {
                 var p=particles[i]; p.age+=dt;
                 if(p.age>=p.life) { p.rect.gameObject.SetActive(false); pool.Push(p); particles.RemoveAt(i); continue; }
@@ -180,7 +169,7 @@ namespace Lemko
                     // Twinkles swell in quickly, then shrink away.
                     case Shape.Twinkle: { float s=t<.2f ? t/.2f : 1-(t-.2f)/.8f; p.rect.localScale=Vector3.one*Mathf.Max(0,s); c.a=p.alpha; break; }
                     default:
-                        // Motes and flakes fade in and out; puffs grow a little as they fade.
+                        // Flakes fade in and out; puffs grow a little as they fade.
                         if(p.keep) c.a=p.alpha*Mathf.Clamp01(Mathf.Min(t*5,(1-t)*5));
                         else { c.a=p.alpha*(1-t)*(1-t); p.rect.localScale=Vector3.one*(1+t*.6f); }
                         break;
@@ -216,10 +205,35 @@ namespace Lemko
         }
 
         // ---------- scene transitions ----------
-        public static void Boot() { var j=Instance; j.cover.color=Look.Peach; j.cover.raycastTarget=true; j.StartCoroutine(j.Reveal()); }
+        public static void Boot() {
+            var j=Instance; if(j.booted) return;
+            j.booted=true; j.startupShowing=true;
+            j.cover.color=Color.white; j.cover.raycastTarget=true;
+            j.StartCoroutine(j.ShowStartupLogo());
+        }
+        IEnumerator ShowStartupLogo() {
+            // Unity's built-in splash always finishes before our own timed presentation.
+            while(!Application.isEditor && !UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
+            var sprite=Resources.Load<Sprite>("Branding/faj_po_swomu");
+            if(sprite) {
+                var logoObject=new GameObject("Faj po swomu startup logo",typeof(RectTransform),typeof(Image));
+                logoObject.transform.SetParent(cover.transform,false);
+                var logo=logoObject.GetComponent<Image>(); logo.sprite=sprite; logo.preserveAspect=true; logo.raycastTarget=false;
+                logo.rectTransform.sizeDelta=new Vector2(420,420);
+                logo.color=new Color(1,1,1,0);
+                if(!Reduced) for(float t=0;t<1;t+=Time.unscaledDeltaTime/.3f) { logo.color=new Color(1,1,1,Mathf.SmoothStep(0,1,t)); yield return null; }
+                logo.color=Color.white;
+                yield return new WaitForSecondsRealtime(2f);
+                if(!Reduced) for(float t=0;t<1;t+=Time.unscaledDeltaTime/.3f) { logo.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,t)); yield return null; }
+                Destroy(logoObject);
+            } else Debug.LogWarning("Startup logo is missing: Branding/faj_po_swomu");
+            // Fade the white backdrop away without changing the supplied logo artwork.
+            if(!Reduced) for(float t=0;t<1;t+=Time.unscaledDeltaTime/.35f) { cover.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,t)); yield return null; }
+            cover.color=Color.clear; cover.raycastTarget=false; startupShowing=false;
+        }
         public static void ChangeScene(string sceneName)
         {
-            var j=Instance; if(j.changingScene) return;
+            var j=Instance; if(j.changingScene || j.startupShowing) return;
             j.changingScene=true; j.cover.raycastTarget=true; j.StartCoroutine(j.CoverThenLoad(sceneName));
         }
         IEnumerator CoverThenLoad(string sceneName)
@@ -232,6 +246,7 @@ namespace Lemko
         void SceneLoaded(Scene scene,LoadSceneMode mode)
         {
             lector=FindFirstObjectByType<PronunciationService>();
+            if(startupShowing) return;
             foreach(var p in particles) { p.rect.gameObject.SetActive(false); pool.Push(p); } particles.Clear();
             if(cover.color.a>0) { StopAllCoroutines(); foreach(Transform child in layer) if(child.name=="Floating text") Destroy(child.gameObject); StartCoroutine(Reveal()); }
         }

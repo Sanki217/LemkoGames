@@ -54,7 +54,7 @@ namespace Lemko
         public bool FarmQuantitiesUnlocked => Progress!=null && Progress.activities.Exists(a=>a.id=="Numbers" && a.completions>0);
         public bool Endless => sharedEndless;
         public bool Practice => sharedPractice || Endless;
-        public bool CanAnswer => (!introduction || !introduction.IsOpen) && (!menu || !menu.IsOpen) && (Practice || Lives > 0);
+        public bool CanAnswer => !Juice.StartupShowing && (!introduction || !introduction.IsOpen) && (!menu || !menu.IsOpen) && (Practice || Lives > 0);
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetSession() { sharedProgress=null; sharedLives=0; sharedPractice=false; sharedEndless=false; AudioListener.volume=1; }
         public static bool ReducedMotion => sharedProgress!=null && sharedProgress.reducedMotion;

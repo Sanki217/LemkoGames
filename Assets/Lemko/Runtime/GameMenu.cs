@@ -25,7 +25,7 @@ namespace Lemko
             }
         }
         public void Open() {
-            if(!session || session.Progress==null || (session.introduction && session.introduction.IsOpen)) return;
+            if(Juice.StartupShowing || !session || session.Progress==null || (session.introduction && session.introduction.IsOpen)) return;
             session.tooltip.Hide(); session.audioService.Stop(); session.StopFeedback();
             if(session.journal) session.journal.Close();
             panel.SetActive(true); transform.SetAsLastSibling();
@@ -72,9 +72,12 @@ namespace Lemko
             fill.anchorMin=Vector2.zero; fill.anchorMax=Vector2.one;
             var fillImage=fill.gameObject.AddComponent<Image>(); fillImage.sprite=Look.Pill; fillImage.type=Image.Type.Sliced;
             fillImage.color=Look.Honey; fillImage.raycastTarget=false;
-            var handleArea=VolumeRect(root,"Handle area",Vector2.zero,new Vector2(376,44));
-            var handle=VolumeRect(handleArea,"Handle",Vector2.zero,new Vector2(28,28));
+            // Slider stretches the handle vertically across its parent. Keep that parent
+            // 28 units tall and add no extra height; the root retains its 44-unit hit area.
+            var handleArea=VolumeRect(root,"Handle area",Vector2.zero,new Vector2(376,28));
+            var handle=VolumeRect(handleArea,"Handle",Vector2.zero,new Vector2(28,0));
             var handleImage=handle.gameObject.AddComponent<Image>(); handleImage.sprite=Look.Disc(14); handleImage.color=Look.Honey;
+            handleImage.preserveAspect=true;
             var slider=root.gameObject.AddComponent<Slider>(); slider.minValue=0; slider.maxValue=1;
             slider.fillRect=fill; slider.handleRect=handle; slider.targetGraphic=handleImage;
             slider.direction=Slider.Direction.LeftToRight;

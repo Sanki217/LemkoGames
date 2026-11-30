@@ -19,6 +19,7 @@ namespace Lemko
         public string AnswerText => string.Concat(filled);
         protected override void BuildTask()
         {
+            submit.gameObject.SetActive(false);
             building=true; IsRepairTask=enableRepairLabels && (Correct+1)%Mathf.Max(2,repairEvery)==0;
             prompt.text=(IsRepairTask ? "Fix the label: " : "Spell in Lemko: ")+Look.Word(Current.word.Translation(Session.Progress.english)); prompt.GetComponent<HintPointer>().Bind(Current.word,Session.tooltip,HintContent.LemkoSpelling);
             if(hintControl) hintControl.Bind(Current.word,Session.tooltip,HintContent.LemkoSpelling);

@@ -59,33 +59,28 @@ namespace Lemko
         }
 
         // ---------- village ----------
-        readonly Dictionary<VillageHotspot,SpriteRenderer[]> houseStars=new Dictionary<VillageHotspot,SpriteRenderer[]>();
         TMP_Text journalLabel; int shownWords=-1;
         // Where each place stands on the painted village map (world units; the map fills the 16 x 9 view): the middle
         // of the building and the patch of bare ground in front of it,
-        // which carries the name tag and the stars. The finished gift stands beside the tag.
+        // which carries the animated completion name tag.
         static readonly Dictionary<string,(Vector2 at,Vector2 tag)> Places=new Dictionary<string,(Vector2,Vector2)> {
-            {"Shop",(new Vector2(-4.94f,1.82f),new Vector2(-4.84f,.91f))},
-            {"FamilyTree",(new Vector2(-1.4f,2.9f),new Vector2(-1.01f,1.49f))},
-            {"Weather",(new Vector2(4.63f,2.8f),new Vector2(4.54f,1.8f))},
-            {"Memory",(new Vector2(.04f,.08f),new Vector2(.04f,-1.14f))},
-            {"Farm",(new Vector2(5.35f,.15f),new Vector2(5.49f,-1.03f))},
-            {"Alphabet",(new Vector2(-5.37f,-.62f),new Vector2(-5.13f,-1.76f))},
-            {"Numbers",(new Vector2(-2.93f,-2.58f),new Vector2(-3.12f,-3.66f))},
-            {"House",(new Vector2(2.75f,-2.34f),new Vector2(2.67f,-3.44f))},
+            {"Shop",(new Vector2(1.254f,0.636f),new Vector2(1.139f,-0.215f))},
+            {"FamilyTree",(new Vector2(-2.488f,-1.861f),new Vector2(-3.005f,-3.086f))},
+            {"Weather",(new Vector2(-3.914f,2.024f),new Vector2(-3.923f,1.029f))},
+            {"Memory",(new Vector2(-2.871f,-0.024f),new Vector2(-3.072f,-1.124f))},
+            {"Farm",(new Vector2(3.244f,2.148f),new Vector2(3.636f,0.579f))},
+            {"Alphabet",(new Vector2(-1.254f,1.325f),new Vector2(-1.416f,0.282f))},
+            {"Numbers",(new Vector2(2.574f,-0.761f),new Vector2(3.196f,-1.766f))},
+            {"House",(new Vector2(0.785f,-2.062f),new Vector2(0.967f,-3.421f))},
         };
         void PlaceVillage()
         {
-            var gifts=new Dictionary<string,Transform>();
-            foreach(var r in FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include,FindObjectsSortMode.None))
-                if(r.name.StartsWith("Contribution ")) gifts[r.name.Substring(13)]=r.transform;
             foreach(var spot in session.storyView.worldLocations ?? new VillageHotspot[0]) {
                 if(!spot || !Places.TryGetValue(spot.activityId,out var place)) continue;
                 var t=spot.transform; t.position=new Vector3(place.at.x,place.at.y,t.position.z); t.localScale=Vector3.one; t.localRotation=Quaternion.identity;
                 var tag=place.tag-place.at;
                 if(spot.label) spot.label.transform.localPosition=new Vector3(tag.x,tag.y,spot.label.transform.localPosition.z);
                 if(spot.highlight) spot.highlight.enabled=false;
-                if(gifts.TryGetValue(spot.activityId,out var gift)) { gift.position=new Vector3(place.tag.x+1.3f,place.tag.y+.15f,gift.position.z); gift.localScale=Vector3.one; }
             }
         }
         void BuildVillage()
@@ -93,7 +88,7 @@ namespace Lemko
             PlaceVillage();
             foreach(var spot in session.storyView.worldLocations ?? new VillageHotspot[0]) {
                 if(!spot || !spot.label) continue;
-                // One small name tag under each building, and up to three stars earned there this session.
+                // The name tag itself shows completion through colour and motion.
                 var label=spot.label; label.color=Look.Ink; label.fontSize*=.82f; label.textWrappingMode=TextWrappingModes.NoWrap; label.alignment=TextAlignmentOptions.Center;
                 float scale=label.transform.localScale.x; var wanted=label.GetPreferredValues(Lang.T(label.text))*scale;
                 var sign=new GameObject("Name tag",typeof(SpriteRenderer)).GetComponent<SpriteRenderer>(); sign.transform.SetParent(label.transform.parent,false);
@@ -104,13 +99,6 @@ namespace Lemko
                     box.offset=spot.transform.InverseTransformPoint(sign.bounds.center);
                     box.size=sign.size;
                 }
-                var stars=new SpriteRenderer[3]; int earned=SessionStats.StarsFor(spot.activityId);
-                for(int i=0;i<3;i++) {
-                    var star=new GameObject("House star",typeof(SpriteRenderer)).GetComponent<SpriteRenderer>(); star.transform.SetParent(spot.transform,false);
-                    star.transform.localPosition=Pixels.Snap(label.transform.localPosition+new Vector3((i-1)*.375f,-.45f,0));   // 14 pixel stars, a pixel apart
-                    star.sprite=Look.Star; star.color=Look.Honey; star.sortingOrder=5; star.enabled=i<earned; stars[i]=star;
-                }
-                houseStars[spot]=stars;
             }
             // The map speaks for itself: the long texts go, and the two village buttons sit in the bottom corners.
             var view=session.storyView;
