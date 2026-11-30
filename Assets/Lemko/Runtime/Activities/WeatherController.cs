@@ -193,6 +193,7 @@ namespace Lemko
             if(!TemperatureStage && correct) {
                 Session.RecordAnswer(Current.word,true);
                 Session.PresentFeedback(true);
+                Juice.Sound("correct");
                 TemperatureStage=true;
                 prompt.text="What is it like outside?";
                 temperature.gameObject.SetActive(true);

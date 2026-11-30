@@ -35,7 +35,7 @@ namespace Lemko.Editor
                 var field=input.gameObject.AddComponent<TMP_InputField>(); journal.search=field;
                 var area=Rect(input,"Viewport",new Vector2(640,36),Vector2.zero); area.gameObject.AddComponent<RectMask2D>();
                 var typed=Text(area,"Text",new Vector2(640,36),Vector2.zero,20); typed.alignment=TextAlignmentOptions.MidlineLeft;
-                var placeholder=Text(area,"Placeholder",new Vector2(640,36),Vector2.zero,20); placeholder.text="Search Lemko, Polish or English"; placeholder.color=new Color(.7f,.8f,.75f); placeholder.alignment=TextAlignmentOptions.MidlineLeft;
+                var placeholder=Text(area,"Placeholder",new Vector2(640,36),Vector2.zero,20); placeholder.text="Search:"; placeholder.color=new Color(.7f,.8f,.75f); placeholder.alignment=TextAlignmentOptions.MidlineLeft;
                 field.textViewport=area; field.textComponent=(TextMeshProUGUI)typed; field.placeholder=placeholder; field.fontAsset=Font; field.pointSize=20;
                 journal.reviewFilter=Button(panel,"Show words to practise",new Vector2(330,223),new Vector2(510,40),journal.ToggleReview);
                 journal.rows=new JournalRow[6];

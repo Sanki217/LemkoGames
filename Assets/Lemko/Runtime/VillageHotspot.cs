@@ -42,10 +42,10 @@ namespace Lemko
             label.transform.localPosition=labelRest+lift;
             nameTag.color=Color.Lerp(tagColor,Look.Honey,hoverAmount);
         }
-        public void OnPointerEnter(PointerEventData e) { hover=true; Draw(); }
+        public void OnPointerEnter(PointerEventData e) { hover=true; Draw(); if(CanEnter) Juice.Sound("hover"); }
         public void OnPointerExit(PointerEventData e) { hover=false; Draw(); }
         public void OnPointerClick(PointerEventData e) {
-            if(e.button==PointerEventData.InputButton.Left && CanEnter) session.OpenActivity(activityId);
+            if(e.button==PointerEventData.InputButton.Left && CanEnter) { Juice.Sound("click"); session.OpenActivity(activityId); }
         }
         void OnDisable() { hover=false; hoverAmount=0; ApplyHover(); Draw(); }
     }

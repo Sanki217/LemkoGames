@@ -22,6 +22,7 @@ namespace Lemko
             {"Observe the current weather and choose its description.","Obserwuj obecną pogodę i wybierz jej opis."},
             {"The weather report is ready.","Opis pogody jest gotowy."},
             {"What is it like outside?","Jak jest na dworze?"},
+            {"Master volume","Głośność główna"},{"Voice volume","Głośność lektora"},
             {"Choose the weather description.","Wybierz opis pogody."},
             {"Look at the weather again.","Przyjrzyj się pogodzie jeszcze raz."},
             {"Read the thermometer again.","Odczytaj termometr jeszcze raz."},
@@ -38,7 +39,7 @@ namespace Lemko
             {"Start challenge","Zacznij wyzwanie"},{"Switch to learning","Przejdź do nauki"},{"Fresh attempt","Nowa próba"},{"Unlimited practice","Ćwicz bez limitu"},
             {"Restart with full hearts","Zacznij od nowa z pełnymi sercami"},{"Keep going in Learning mode","Graj dalej w trybie nauki"},{"Keep playing","Graj dalej"},{"New game","Nowa gra"},
             {"Word journal","Dziennik słów"},{"Word","Słowo"},{"Show all encountered","Pokaż wszystkie poznane"},{"Show words to practise","Pokaż słowa do powtórki"},
-            {"Search Lemko, Polish or English","Szukaj po łemkowsku, polsku lub angielsku"},{"Lives","Życia"},{"< Room","< Pokój"},{"Room >","Pokój >"},
+            {"Search:","Szukaj:"},{"Lives","Życia"},{"< Room","< Pokój"},{"Room >","Pokój >"},
             {"Gold cloth","Złoty obrus"},{"Red cloth","Czerwony obrus"},{"Warm gold","Ciepłe złoto"},{"River blue","Rzeczny błękit"},
             // title, village, story
             {"Lemko Village","Łemkowska Wioska"},{"LEMKO VILLAGE","ŁEMKOWSKA WIOSKA"},{"A GATHERING FOR THE VILLAGE","SPOTKANIE W WIOSCE"},{"A gathering for the village","Spotkanie w wiosce"},

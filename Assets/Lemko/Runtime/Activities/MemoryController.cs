@@ -128,7 +128,7 @@ namespace Lemko
             } else {
                 bool pa=picture[a], pb=picture[b]; Juice.Shake(a.transform,.1f); Juice.Shake(b.transform,.1f);
                 Juice.Flip(a.transform,()=>a.Face(false,pa,a.view.Entry.lemko)); Juice.Flip(b.transform,()=>b.Face(false,pb,b.view.Entry.lemko));
-                feedback.text="Not a pair. Try again."; Session.PresentFeedback(false);
+                feedback.text="Not a pair. Try again."; Session.PresentFeedback(false); Juice.Sound("wrong");
             }
             first=null; evaluating=false;
         }

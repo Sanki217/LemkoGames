@@ -56,7 +56,7 @@ namespace Lemko
         public bool Practice => sharedPractice || Endless;
         public bool CanAnswer => (!introduction || !introduction.IsOpen) && (!menu || !menu.IsOpen) && (Practice || Lives > 0);
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetSession() { sharedProgress=null; sharedLives=0; sharedPractice=false; sharedEndless=false; }
+        static void ResetSession() { sharedProgress=null; sharedLives=0; sharedPractice=false; sharedEndless=false; AudioListener.volume=1; }
         public static bool ReducedMotion => sharedProgress!=null && sharedProgress.reducedMotion;
         public static bool Muted => sharedProgress!=null && sharedProgress.muted;
         // Starts a completely fresh sitting (nothing is stored, so this simply forgets the session).
@@ -182,10 +182,14 @@ namespace Lemko
         }
         string LearningResult() => "\nIndependent: "+IndependentAnswers+" | Supported: "+SupportedAnswers+" | Words repaired: "+repairedWords.Count;
         public void ToggleMute() { Progress.muted=!Progress.muted; ApplyPreferences(); }
+        public void SetMasterVolume(float value) { Progress.masterVolume=Mathf.Clamp01(value); ApplyPreferences(); }
+        public void SetVoiceVolume(float value) { Progress.voiceVolume=Mathf.Clamp01(value); ApplyPreferences(); }
         public void ToggleLanguage() { Progress.english=!Progress.english; ApplyPreferences(); tooltip.Hide(); if(journal) journal.Refresh(); if(resultsPanel && resultsPanel.activeSelf && !string.IsNullOrEmpty(lastResultActivity)) ShowRecap(lastResultActivity); }
         public void ToggleReducedMotion() { Progress.reducedMotion=!Progress.reducedMotion; ApplyPreferences(); }
         void ApplyPreferences()
         {
+            AudioListener.volume=Progress.muted ? 0 : Mathf.Clamp01(Progress.masterVolume);
+            audioService.SetVolume(Progress.voiceVolume);
             tooltip.ReducedMotion=Progress.reducedMotion;
             if(answerFeedback) answerFeedback.reducedMotion=Progress.reducedMotion;
             tooltip.English=Progress.english; Lang.Polish=!Progress.english; audioService.SetMuted(Progress.muted);

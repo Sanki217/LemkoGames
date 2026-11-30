@@ -10,6 +10,8 @@ namespace Lemko
         public bool challengeMode;
         public List<string> skippedIntroductions=new List<string>();
         public bool muted;
+        public float masterVolume=1f;
+        public float voiceVolume=.5f;
         public bool reducedMotion;
         public bool english;
         public int shopCompletions;

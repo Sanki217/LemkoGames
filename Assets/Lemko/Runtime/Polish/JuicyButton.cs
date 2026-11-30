@@ -9,7 +9,7 @@ namespace Lemko
         Selectable control;
         void Awake() { control=GetComponent<Selectable>(); }
         bool Live=>!control || control.IsInteractable();
-        public void OnPointerEnter(PointerEventData e) { if(Live) Juice.Hover(transform,true); }
+        public void OnPointerEnter(PointerEventData e) { if(Live) { Juice.Hover(transform,true); Juice.Sound("hover"); } }
         public void OnPointerExit(PointerEventData e) { Juice.Hover(transform,false); }
         public void OnPointerDown(PointerEventData e) { if(Live && e.button==PointerEventData.InputButton.Left) Juice.Squash(transform,.16f); }
         void OnDisable() { Juice.Hover(transform,false); }
