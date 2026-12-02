@@ -137,7 +137,7 @@ namespace Lemko
             Vector3 from=view.transform.position; UpdateBasket(); UpdateList(); session.RefreshHud(); Juice.Sound("pickup");
             var copy=basketViews.Find(v=>v.Entry==view.Entry); if(copy) PresentationMotion.Travel(copy.transform,from,session);
             int row=targets.IndexOf(view.Entry); if(row>=0 && row<listRows.Count) Juice.Punch(listRows[row].transform,.18f);
-            SessionStats.BestStreak=Mathf.Max(SessionStats.BestStreak,score.Streak); GameEvents.Answer(true,awarded,score.Streak);
+            SessionStats.BestStreak=Mathf.Max(SessionStats.BestStreak,score.Streak); SessionStats.AddPoints(awarded); GameEvents.Answer(true,awarded,score.Streak);
             if(!round.Complete) { feedback.text=round.Missing.Length==1 ? "One more thing." : round.Missing.Length+" more things."; return; }
             active=false; feedback.text="Everything on the list!"; session.PresentFeedback(true); StartCoroutine(FinishSoon());
         }

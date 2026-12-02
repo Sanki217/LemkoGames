@@ -67,7 +67,7 @@ namespace Lemko
             {"Shop",(new Vector2(1.254f,0.636f),new Vector2(1.139f,-0.215f))},
             {"FamilyTree",(new Vector2(-2.488f,-1.861f),new Vector2(-3.005f,-3.086f))},
             {"Weather",(new Vector2(-3.914f,2.024f),new Vector2(-3.923f,1.029f))},
-            {"Memory",(new Vector2(-2.871f,-0.024f),new Vector2(-3.072f,-1.124f))},
+            {"Memory",(new Vector2(-2.871f,-0.024f),new Vector2(-4.65f,-0.45f))},
             {"Farm",(new Vector2(3.244f,2.148f),new Vector2(3.636f,0.579f))},
             {"Alphabet",(new Vector2(-1.254f,1.325f),new Vector2(-1.416f,0.282f))},
             {"Numbers",(new Vector2(2.574f,-0.761f),new Vector2(3.196f,-1.766f))},

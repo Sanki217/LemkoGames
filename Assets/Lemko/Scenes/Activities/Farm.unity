@@ -4254,6 +4254,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Lemko.FarmController
   definition: {fileID: 11400000, guid: f7defc9b1de910749a96db7971325102, type: 2}
+  numberVocabulary: {fileID: 11400000, guid: aa7446f18ec724e428d9f9983d008ae8, type: 2}
   worldRoot: {fileID: 317123947}
   taskRoot: {fileID: 173269643}
   tokenPrefab: {fileID: 2409334432585779420, guid: af18f6dcc7815094ca1fb50644292b1d, type: 3}

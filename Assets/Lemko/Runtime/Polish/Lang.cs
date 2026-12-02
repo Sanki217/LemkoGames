@@ -18,6 +18,7 @@ namespace Lemko
             {"Spell the word","Przeliteruj słowo"},
             {"What do you see in the picture? Choose letters and arrange the word on the board.","Co widzisz na obrazku? Wybierz litery i ułóż słowo na tablicy."},
             {"The word is checked automatically when all slots are filled.","Słowo jest sprawdzane automatycznie po ułożeniu wszystkich liter."},
+            {"Fill the pen with:","Zapełnij zagrodę:"},
             // places
             {"Describe the weather","Opisz pogodę"},
             {"First describe the weather. Then read the automatic temperature indicator and choose its description.","Najpierw opisz pogodę. Następnie odczytaj automatyczny wskaźnik temperatury i wybierz jej opis."},

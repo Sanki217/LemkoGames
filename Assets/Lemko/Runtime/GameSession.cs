@@ -51,7 +51,7 @@ namespace Lemko
         bool navigating;
         public ProgressData Progress => sharedProgress;
         public int Lives => sharedLives;
-        public bool FarmQuantitiesUnlocked => Progress!=null && Progress.activities.Exists(a=>a.id=="Numbers" && a.completions>0);
+        public bool FarmQuantitiesUnlocked => true;
         public bool Endless => sharedEndless;
         public bool Practice => sharedPractice || Endless;
         public bool CanAnswer => !Juice.StartupShowing && (!introduction || !introduction.IsOpen) && (!menu || !menu.IsOpen) && (Practice || Lives > 0);

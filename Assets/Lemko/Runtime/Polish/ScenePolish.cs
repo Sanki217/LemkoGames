@@ -161,6 +161,10 @@ namespace Lemko
         RectTransform hudRow; readonly List<Image> hearts=new List<Image>();
         Image heartsPill, scorePill, streakPill, bonusRing; TextMeshProUGUI scoreText, streakText;
         Image[] hudPills;
+        Image medalPill;
+        readonly List<CanvasGroup> medals=new List<CanvasGroup>();
+        static readonly int[] MedalThresholds={3000,10000,15000};
+        int shownMedals=-1;
         int displayedPoints=int.MinValue;
         int shownLives=-1, shownStreak=-1; float shownScore; int targetScore;
         void BuildHud()
@@ -177,7 +181,24 @@ namespace Lemko
             // The multiplier is written inside the score tag, after the points, instead of on a tag of its own.
             streakPill=Picture(scorePill.transform,"Streak",Look.Chip,Look.Honey,new Vector2(54,0),new Vector2(52,28),true);
             streakText=Label(streakPill.transform,"Multiplier","x2",17,Look.Ink,new Vector2(0,1),new Vector2(48,24));
-            hudPills=new[]{heartsPill,scorePill};
+            scoreText.enableAutoSizing=true; scoreText.fontSizeMin=14; scoreText.fontSizeMax=22;
+            medalPill=Picture(hudRow,"Medals",Look.Chip,Look.Paper,Vector2.zero,new Vector2(116,40),true);
+            var metals=new[]{new Color(.76f,.45f,.24f),new Color(.76f,.81f,.85f),Look.Honey};
+            for(int i=0;i<3;i++) {
+                var medal=Box(medalPill.transform,"Medal "+i,new Vector2((i-1)*34,3),new Vector2(30,30));
+                var group=medal.gameObject.AddComponent<CanvasGroup>(); medals.Add(group);
+                for(int side=-1;side<=1;side+=2) {
+                    var ribbon=Picture(medal,"Ribbon",Look.Chip,Look.Brick,new Vector2(side*4,-3),new Vector2(7,15),true);
+                    ribbon.rectTransform.localEulerAngles=new Vector3(0,0,side*20);
+                }
+                // Reuse the HUD's brown outlines and warm highlights at a compact sprite scale.
+                Picture(medal,"Medal outline",Look.Disc(24),Color.white,new Vector2(0,3),new Vector2(22,22));
+                Picture(medal,"Metal",Look.Soft,metals[i],new Vector2(0,3),new Vector2(18,18));
+                Picture(medal,"Highlight",Look.Soft,Look.Alpha(Look.Paper,.65f),new Vector2(-4,8),new Vector2(5,3));
+                Picture(medal,"Star",Look.Star,Look.Paper,new Vector2(0,3),new Vector2(11,11));
+                Label(medal,"Threshold",(MedalThresholds[i]/1000)+"k",9,Look.Ink,new Vector2(0,-14),new Vector2(30,12));
+            }
+            hudPills=new[]{heartsPill,scorePill,medalPill};
             RefreshHud(true);
         }
         void RefreshHud(bool force=false)
@@ -185,10 +206,9 @@ namespace Lemko
             if(!hudRow) return;
             bool playing=Activity ? Activity.Running : Shop && Shop.HasRound;
             int lives=session.Practice ? -1 : session.Lives;
-            int points=0, multiplier=1;
-            if(Activity && Activity.Running) { points=Activity.Points; multiplier=Activity.Multiplier; }
-            else if(Shop && Shop.HasRound) { points=Shop.Points; multiplier=Shop.NextMultiplier; }
-            else if(InVillage) points=SessionStats.TotalStars;
+            int points=SessionStats.TotalPoints, multiplier=1;
+            if(Activity && Activity.Running) { multiplier=Activity.Multiplier; }
+            else if(Shop && Shop.HasRound) { multiplier=Shop.NextMultiplier; }
             if(force || lives!=shownLives) {
                 if(!force && lives>=0 && lives<shownLives && lives<hearts.Count) { Juice.Shake(heartsPill.transform,8); Juice.Sound("heart"); Juice.Dust(Juice.UiToScreen(hearts[lives].rectTransform)); Juice.Squash(hearts[lives].transform,.4f); }
                 shownLives=lives; heartsPill.gameObject.SetActive(lives>=0);
@@ -199,7 +219,17 @@ namespace Lemko
                 if(lives==1 && hearts.Count>0) Juice.Breathe(hearts[0].transform,.14f,.9f);
             }
             targetScore=points; if(force || !playing) shownScore=points;
-            scorePill.gameObject.SetActive(playing || InVillage);
+            scorePill.gameObject.SetActive(true);
+            medalPill.gameObject.SetActive(true);
+            int earned=0;
+            for(int i=0;i<MedalThresholds.Length;i++) if(points>=MedalThresholds[i]) earned++;
+            if(force || earned!=shownMedals) {
+                for(int i=0;i<medals.Count;i++) {
+                    medals[i].alpha=i<earned ? 1f : .3f;
+                    if(!force && shownMedals>=0 && i>=shownMedals && i<earned && !GameSession.ReducedMotion) Juice.Punch(medals[i].transform,.25f,.5f);
+                }
+                shownMedals=earned;
+            }
             bool streak=playing && multiplier>=2;
             if(force || multiplier!=shownStreak) {
                 if(!force && streak && multiplier>shownStreak) Juice.Punch(streakPill.transform,.35f,.35f);
@@ -279,7 +309,13 @@ namespace Lemko
             if(!built) return;
             var at=Juice.PointerScreen;
             if(!correct) {
-                if(headlineCard) Juice.Shake(headlineCard.transform,9); if(headline) Juice.Shake(headline.transform,9); Juice.Sound("wrong");
+                var farm=Activity as FarmController;
+                if(farm && farm.WrongCount) farm.ShakeNumberRequest();
+                if(!farm || farm.WrongAnimal) {
+                    if(headlineCard) Juice.Shake(headlineCard.transform,9);
+                    if(headline) Juice.Shake(headline.transform,9);
+                }
+                Juice.Sound("wrong");
                 // The piece that was chosen shakes its head.
                 var wrong=TokenAt(at); if(wrong) Juice.Wobble(wrong.transform,12);
                 return; }

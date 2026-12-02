@@ -98,7 +98,7 @@ namespace Lemko
                 feedback.text=string.IsNullOrEmpty(explanation) ? "" : explanation+(bonus>0 ? "  Bonus +"+bonus+"!" : ""); Session.PresentFeedback(true);
                 submit.gameObject.SetActive(false); next.gameObject.SetActive(false);
                 SessionStats.BestStreak=Mathf.Max(SessionStats.BestStreak,score.Streak);
-                GameEvents.Answer(true,awarded+bonus,score.Streak); ContinueSoon();
+                SessionStats.AddPoints(awarded+bonus); GameEvents.Answer(true,awarded+bonus,score.Streak); ContinueSoon();
             }
             else { rejected=signature; Mistakes++; score.Apply(SelectionResult.Incorrect); feedback.text=explanation+(Mistakes>=2 ? " Right-click or press and hold a word for help." : ""); Session.PresentFeedback(false); GameEvents.Answer(false,0,0); Session.Wrong(); }
             Session.RefreshHud(); return true;
